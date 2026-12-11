@@ -646,6 +646,14 @@ def _rebuild_tab_runtime(ctx, tab: dict) -> None:
     tab["location_ids"] = sorted(location_ids)
 
 
+def _use_split(ctx) -> bool:
+    # UT 0.3.9 no longer mirrors use_split onto the context.
+    if hasattr(ctx, "use_split"):
+        return bool(ctx.use_split)
+    core = getattr(ctx, "tracker_core", None)
+    return bool(getattr(core, "use_split", True))
+
+
 def _display_tab(ctx, tab: dict) -> None:
     ctx.ui.mapping_current_tab = _path_to_label(ctx.mapping_tabs, ctx.mapping_tab_path)
     ctx.ui.mapping_source = tab.get("image_source", "")
@@ -653,7 +661,7 @@ def _display_tab(ctx, tab: dict) -> None:
     ctx.ui.mapping_loc_size = int(location_size) if location_size is not None else 32
     ctx.mapping_coord_dict = ctx.mapping_page.load_coords(
         tab["coords"],
-        ctx.use_split,
+        _use_split(ctx),
         int(ctx.ui.mapping_loc_size),
         on_select=getattr(ctx, "select_mapping_pin", None),
     )
@@ -677,7 +685,7 @@ def clear_mapping_state(ctx, empty_label: str = "No preset loaded") -> None:
             ctx.ui.update_mapping_selection("Selection: none", "Click a map pin to inspect its locations.")
         if ctx.mapping_page is not None:
             loc_size = int(ctx.ui.mapping_loc_size) if ctx.ui.mapping_loc_size else 32
-            ctx.mapping_page.load_coords({}, ctx.use_split, loc_size)
+            ctx.mapping_page.load_coords({}, _use_split(ctx), loc_size)
         if hasattr(ctx.ui, "refresh_mapping_tab_selectors"):
             ctx.ui.refresh_mapping_tab_selectors()
         if hasattr(ctx.ui, "repaint_visual_packs_list"):
